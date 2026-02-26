@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏗️ Smart Construction Planner - Final Year Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .project-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            display: inline-block;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        /* Form Section */
+        .form-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        input, select {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        /* NEW: Special styling for direction dropdown */
+        #direction {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%) !important;
+            border-color: #4ecdc4 !important;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+        #direction:focus {
+            border-color: #4ecdc4 !important;
+            box-shadow: 0 0 25px rgba(78, 205, 196, 0.5) !important;
+        }
+        #direction option {
+            background: #2d5a52;
+            color: white;
+        }
+        input::placeholder { color: #ccc; }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102,126,234,0.4);
+            transform: translateY(-2px);
+        }
+        button {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(240,147,251,0.4);
+        }
+        
+        /* Results Section */
+        .result-section {
+            display: none;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideIn 0.8s ease-out;
+        }
+        .result-section.show { display: block; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .result-card {
+            background: rgba(255,255,255,0.15);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border-left: 5px solid #667eea;
+        }
+        .result-card h3 { color: #f093fb; margin-bottom: 15px; font-size: 1.3em; }
+        
+        /* NEW: Expected House Preview Section */
+        .preview-section {
+            margin: 40px 0;
+        }
+        .preview-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            color: #4ecdc4;
+            background: rgba(78,205,196,0.2);
+            padding: 15px 30px;
+            border-radius: 25px;
+            display: inline-block;
+        }
+        .preview-main {
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 2px solid rgba(78,205,196,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .preview-main::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(78,205,196,0.1), transparent);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        .preview-visual {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #4ecdc4 100%);
+            border-radius: 15px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            position: relative;
+        }
+        .preview-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        .preview-feature {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .preview-feature h4 {
+            color: #4ecdc4;
+            margin-bottom: 10px;
+        }
+        
+        .cost-breakdown {
+            background: rgba(0,0,0,0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .cost-breakdown table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .cost-breakdown th, .cost-breakdown td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* PDF Button */
+        .pdf-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 25px;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: all 0.3s;
+        }
+        .pdf-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(240,147,251,0.5);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .form-section, .result-section { padding: 25px; }
+            h1 { font-size: 2em; }
+            .preview-info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏗️ Smart Construction Planner</h1>
+        <div class="project-badge">Final Year BTech Project | D Y Patil College, Kolhapur</div>
+    </div>
+
+    <div class="container">
+        <!-- Input Form -->
+        <div id="formSection" class="form-section">
+            <h2>📐 Enter Plot Details</h2>
+            <form id="constructionForm">
+                <div class="input-group">
+                    <label>Plot Length (ft):</label>
+                    <input type="number" id="length" step="0.1" min="10" max="200" placeholder="Enter length" required>
+                </div>
+                <div class="input-group">
+                    <label>Plot Width (ft):</label>
+                    <input type="number" id="width" step="0.1" min="10" max="200" placeholder="Enter width" required>
+                </div>
+                <div class="input-group">
+                    <label>🧭 Facing Direction:</label>
+                    <select id="direction" required>
+                        <option value="">Select Direction</option>
+                        <option value="East">East (Vastu Positive)</option>
+                        <option value="North">North (Prosperity)</option>
+                        <option value="South">South (Energy)</option>
+                        <option value="West">West (Stability)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Budget (₹):</label>
+                    <input type="number" id="budget" min="500000" max="50000000" placeholder="Total budget" required>
+                </div>
+                <button type="submit">🚀 Generate Complete Plan</button>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultSection" class="result-section">
+            <div class="result-grid">
+                <div class="result-card">
+                    <h3>📏 Total Area</h3>
+                    <div id="areaResult" style="font-size: 2em; font-weight: bold; color: #4ecdc4;">0 sq.ft</div>
+                </div>
+                <div class="result-card">
+                    <h3>🏠 House Type</h3>
+                    <div id="houseTypeResult"></div>
+                </div>
+                <div class="result-card">
+                    <h3>🧭 Architecture</h3>
+                    <div id="architectureResult"></div>
+                </div>
+                <div class="result-card">
+                    <h3>🎨 Interior</h3>
+                    <div id="interiorResult"></div>
+                </div>
+            </div>
+
+            <!-- NEW: Expected House Preview -->
+            <div class="preview-section">
+                <h2>🏡 Expected House Structure Preview</h2>
+                <div class="preview-main">
+                    <div class="preview-visual" id="previewVisual">
+                        🏠 <div style="font-size: 0.4em; margin-top: 10px;">3D Structure Preview</div>
+                    </div>
+                    <h3 id="previewTitle" style="color: #4ecdc4; margin: 20px 0;">House Structure Loading...</h3>
+                    <div id="previewDesc" style="font-size: 1.2em; margin-bottom: 25px; color: #ddd;"></div>
+                    
+                    <div class="preview-info-grid">
+                        <div class="preview-feature">
+                            <h4>📏 Rooms Possible</h4>
+                            <div id="roomsCount">Loading...</div>
+                        </div>
+                        <div class="preview-feature">
+                            <h4>🚪 Entrances</h4>
+                            <div id="entrances">Loading...</div>
+                        </div>
+                        <div class="preview-feature">
+                            <h4>🌞 Windows</h4>
+                            <div id="windows">Loading...</div>
+                        </div>
+                        <div class="preview-feature">
+                            <h4>🛏️ Parking</h4>
+                            <div id="parking">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Breakdown -->
+            <div class="cost-breakdown">
+                <h3>💰 Detailed Cost Estimation</h3>
+                <table>
+                    <tr><th>Item</th><th>Rate/sq.ft</th><th>Total</th></tr>
+                    <tr><td>Construction</td><td id="constRate">₹1,800</td><td id="constTotal">₹0</td></tr>
+                    <tr><td>Interior</td><td id="intRate">₹800</td><td id="intTotal">₹0</td></tr>
+                    <tr><td>Architecture</td><td id="archRate">₹300</td><td id="archTotal">₹0</td></tr>
+                    <tr><td><strong>Total</strong></td><td></td><td id="grandTotal">₹0</td></tr>
+                </table>
+            </div>
+
+            <!-- PDF Download Button -->
+            <div style="text-align: center;">
+                <button class="pdf-btn" onclick="generatePDF()">📥 Download Complete PDF Report</button>
+            </div>
+
+            <a href="#" id="backBtn" class="back-btn">← Generate New Plan</a>
+        </div>
+    </div>
+
+    <script>
+        let currentData = {};
+
+        document.getElementById('constructionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const direction = document.getElementById('direction').value;
+            const budget = parseFloat(document.getElementById('budget').value);
+
+            const area = length * width;
+            let houseType = area < 800 ? "1BHK Compact House" : 
+                           area <= 1500 ? "2BHK Family House" : "Duplex / Villa";
+            
+            let architecture = direction === "East" ? "Modern East-Facing (Living East)" :
+                              direction === "North" ? "Vastu North-Facing Design" :
+                              direction === "South" ? "Contemporary South Design" :
+                              "Minimalist West-Facing";
+            
+            let interior = budget < 1000000 ? "Budget Minimal" :
+                          budget <= 3000000 ? "Modern Modular" : "Luxury Premium";
+            
+            let constRate = area < 800 ? 1600 : area <= 1500 ? 1800 : 2200;
+            let intRate = budget < 1000000 ? 600 : budget <= 3000000 ? 900 : 1500;
+            let archRate = 300;
+
+            // Store data for PDF
+            currentData = {
+                area, length, width, direction, budget, houseType, architecture, interior,
+                constRate, intRate, archRate
+            };
+
+            // Update results
+            document.getElementById('areaResult').textContent = `${area.toFixed(2)} sq.ft`;
+            document.getElementById('houseTypeResult').innerHTML = `<strong>${houseType}</strong>`;
+            document.getElementById('architectureResult').innerHTML = `<strong>${architecture}</strong>`;
+            document.getElementById('interiorResult').innerHTML = `<strong>${interior}</strong>`;
+
+            // Update costs
+            document.getElementById('constRate').textContent = `₹${constRate}`;
+            document.getElementById('intRate').textContent = `₹${intRate}`;
+            document.getElementById('archRate').textContent = `₹${archRate}`;
+            document.getElementById('constTotal').textContent = `₹${(area*constRate).toLocaleString()}`;
+            document.getElementById('intTotal').textContent = `₹${(area*intRate).toLocaleString()}`;
+            document.getElementById('archTotal').textContent = `₹${(area*archRate).toLocaleString()}`;
+            document.getElementById('grandTotal').textContent = `₹${(area*(constRate+intRate+archRate)).toLocaleString()}`;
+
+            // NEW: Expected House Preview
+            const houseKey = houseType.split(' ')[0];
+            let previewData;
+            
+            if (houseKey === "1BHK") {
+                previewData = {
+                    title: "Compact 1BHK Layout",
+                    desc: "Single bedroom with attached bath, open kitchen, living-dining combo, balcony access. Optimized for small urban plots with maximum natural light.",
+                    rooms: "1 Bed + 1 Bath + Kitchenette + Living",
+                    entrances: "1 Main Door (East facing)",
+                    windows: "4 Large Windows",
+                    parking: "2-Wheeler Parking"
+                };
+            } else if (houseKey === "2BHK") {
+                previewData = {
+                    title: "Spacious 2BHK Family Home",
+                    desc: "Master bedroom with ensuite, second bedroom, separate pooja room, modular kitchen, dining area, 2 balconies. Perfect for growing families.",
+                    rooms: "2 Bed + 2 Bath + Pooja + Kitchen + Dining",
+                    entrances: "Main Door + Servant Entry",
+                    windows: "8 Windows + 2 Balconies",
+                    parking: "Car + 2-Wheeler"
+                };
+            } else {
+                previewData = {
+                    title: "Luxury Duplex Villa",
+                    desc: "3 bedrooms with ensuite baths, living room, family lounge, modular kitchen, terrace garden, home theatre room, private gym space.",
+                    rooms: "3 Bed + 4 Bath + Lounge + Theatre + Gym",
+                    entrances: "Grand Main Entrance + Service Door",
+                    windows: "12 Large Windows + Terrace",
+                    parking: "2 Cars + 4-Wheelers"
+                };
+            }
+
+            // Update preview
+            document.getElementById('previewTitle').textContent = previewData.title;
+            document.getElementById('previewDesc').textContent = previewData.desc;
+            document.getElementById('roomsCount').textContent = previewData.rooms;
+            document.getElementById('entrances').textContent = previewData.entrances;
+            document.getElementById('windows').textContent = previewData.windows;
+            document.getElementById('parking').textContent = previewData.parking;
+
+            // Show results
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('resultSection').classList.add('show');
+        });
+
+        // Generate PDF Report
+        function generatePDF() {
+            const d = currentData;
+            const pdfContent = `
+📄 SMART CONSTRUCTION PLANNING REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📐 PLOT SPECIFICATIONS
+• Plot Size: ${d.length}ft × ${d.width}ft = ${d.area.toFixed(2)} sq.ft
+• Facing Direction: ${d.direction}
+• Budget Range: ₹${d.budget.toLocaleString()}
+
+🏠 RECOMMENDED HOUSE STRUCTURE
+• Type: ${d.houseType}
+• Architecture: ${d.architecture}
+• Interior: ${d.interior}
+
+📋 WHAT YOU CAN BUILD:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Complete ${d.houseType.split(' ')[0]} layout with modern amenities
+✓ ${d.direction}-facing main entrance (Vastu compliant)
+✓ Optimized room distribution for family living
+✓ Ample natural light & ventilation
+✓ Parking + balcony/terrace space included
+
+💰 DETAILED COST BREAKDOWN
+Construction:  ₹${d.constRate}/sq.ft → ₹${(d.area*d.constRate).toLocaleString()}
+Interior:      ₹${d.intRate}/sq.ft → ₹${(d.area*d.intRate).toLocaleString()}
+Architecture:  ₹${d.archRate}/sq.ft → ₹${(d.area*d.archRate).toLocaleString()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TOTAL PROJECT COST: ₹${(d.area*(d.constRate+d.intRate+d.archRate)).toLocaleString()}
+
+Generated by: Smart Construction Planner v2.0
+D Y Patil College of Engineering, Kolhapur
+            `;
+            
+            const blob = new Blob([pdfContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Construction_Plan_${currentData.area.toFixed(0)}sqft_${currentData.houseType.replace(/\s+/g, '_')}.txt`;
+            a.click();
+            
+            alert('📥 Complete Project Report Downloaded!\n\nAll specifications, cost breakdown & house structure details included.');
+        }
+
+        document.getElementById('backBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('constructionForm').reset();
+        });
+    </script>
+</body>
+</html>
